@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the make.fun bounty entry for One Percent, One Last Line."""
+"""Generate and validate the make.fun bounty entry for One Percent, One Last Line.
+
+Validates that the entry line is a single printable ASCII line between
+MIN_LENGTH and MAX_LENGTH characters, then writes it verbatim to
+/output/entry.txt (creating /output if needed).
+"""
 
 from pathlib import Path
 
@@ -8,6 +13,8 @@ ENTRY = (
     "nightstand; my screen dims now, and I'm taking your 6:30 AM alarm with me."
 )
 OUTPUT_PATH = Path("/output/entry.txt")
+MIN_LENGTH = 1
+MAX_LENGTH = 159
 
 
 def validate_entry(text: str) -> None:
@@ -17,8 +24,10 @@ def validate_entry(text: str) -> None:
         raise ValueError("Entry must be a single line.")
     if not text.isascii() or not all(32 <= ord(ch) <= 126 for ch in text):
         raise ValueError("Entry must contain only printable ASCII characters.")
-    if not (1 <= len(text) <= 159):
-        raise ValueError(f"Entry length must be 1-159 characters, got {len(text)}.")
+    if not (MIN_LENGTH <= len(text) <= MAX_LENGTH):
+        raise ValueError(
+            f"Entry length must be {MIN_LENGTH}-{MAX_LENGTH} characters, got {len(text)}."
+        )
 
 
 def main() -> None:
